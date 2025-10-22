@@ -1,0 +1,50 @@
+{
+  "name": "@fhirblocks/sdk",
+  "version": "1.0.0",
+  "description": "Official SDK for building applications on the FHIRBlocks platform",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "clean": "rm -rf dist",
+    "test": "jest"
+  },
+  "keywords": [
+    "fhirblocks",
+    "fhir",
+    "blockchain",
+    "healthcare",
+    "sdk"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "@fhirblocks/contracts": "*",
+    "@fhirblocks/types": "*",
+    "ethers": "^6.14.0"
+  },
+  "peerDependencies": {
+    "react": ">=18.0.0"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/jest": "^29.5.3",
+    "@types/node": "^20.5.0",
+    "@types/react": "^18.2.66",
+    "jest": "^29.6.2",
+    "react": "^18.2.0",
+    "ts-jest": "^29.1.1",
+    "typescript": "^5.2.2"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ]
+}

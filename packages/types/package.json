@@ -1,0 +1,32 @@
+{
+  "name": "@fhirblocks/types",
+  "version": "1.0.0",
+  "description": "Shared TypeScript types for the FHIRBlocks platform",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "clean": "rm -rf dist"
+  },
+  "keywords": [
+    "fhirblocks",
+    "fhir",
+    "types",
+    "typescript"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "fhir": "^4.12.0"
+  },
+  "devDependencies": {
+    "@types/fhir": "^0.0.41",
+    "typescript": "^5.2.2"
+  },
+  "files": [
+    "dist"
+  ]
+}

@@ -1,0 +1,105 @@
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:14-alpine
+    container_name: fhirblocks-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: fhirblocks_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres123
+      PGDATA: /var/lib/postgresql/data/pgdata
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./apps/gateway/src/config/init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - fhirblocks-network
+
+  # Redis for job queue
+  redis:
+    image: redis:7-alpine
+    container_name: fhirblocks-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - fhirblocks-network
+
+  # FHIRBlocks Gateway API
+  fhirblocks-gateway:
+    build:
+      context: ./apps/gateway
+      dockerfile: Dockerfile
+    container_name: fhirblocks-gateway
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      # Application settings
+      NODE_ENV: development
+      PORT: 3001
+      
+      # Database configuration
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: fhirblocks_db
+      DB_USER: postgres
+      DB_PASSWORD: postgres123
+      
+      # Redis configuration
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      
+      # JWT configuration
+      JWT_SECRET: your-super-secret-jwt-key-change-in-production
+      JWT_EXPIRES_IN: 7d
+      
+      # IPFS/Pinata configuration (add your actual credentials)
+      PINATA_JWT: your-pinata-jwt-token
+      PINATA_GATEWAY_URL: https://gateway.pinata.cloud/ipfs/
+      
+      # Blockchain configuration
+      L2_RPC_URL: https://sepolia.infura.io/v3/your-infura-key
+      ACCESS_CONTROL_CONTRACT_ADDRESS: 0x0000000000000000000000000000000000000000
+      
+      # Encryption
+      ENCRYPTION_KEY: your-encryption-key-32-characters-long
+      
+      # Logging
+      LOG_LEVEL: debug
+      
+      # CORS
+      CORS_ORIGIN: http://localhost:5173
+    ports:
+      - "3001:3001"
+    volumes:
+      - ./apps/gateway/uploads:/app/uploads
+    networks:
+      - fhirblocks-network
+
+volumes:
+  postgres_data:
+    driver: local
+  redis_data:
+    driver: local
+
+networks:
+  fhirblocks-network:
+    driver: bridge

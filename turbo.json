@@ -1,0 +1,56 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "globalDependencies": ["**/.env.*local"],
+  "pipeline": {
+    "compile": {
+      "dependsOn": ["^compile"],
+      "outputs": [
+        "artifacts/**",
+        "cache/**",
+        "typechain-types/**",
+        "deployments/**"
+      ]
+    },
+    "build": {
+      "dependsOn": ["^build", "^compile"],
+      "outputs": ["dist/**", "build/**", ".next/**", "out/**"]
+    },
+    "dev": {
+      "cache": false,
+      "persistent": true
+    },
+    "test": {
+      "dependsOn": ["build"],
+      "outputs": ["coverage/**"]
+    },
+    "test:coverage": {
+      "dependsOn": ["build"],
+      "outputs": ["coverage/**"]
+    },
+    "lint": {
+      "outputs": []
+    },
+    "typecheck": {
+      "dependsOn": ["^build", "^compile"],
+      "outputs": []
+    },
+    "clean": {
+      "cache": false
+    },
+    "deploy:local": {
+      "dependsOn": ["compile"],
+      "cache": false,
+      "outputs": []
+    },
+    "deploy:testnet": {
+      "dependsOn": ["compile"],
+      "cache": false,
+      "outputs": []
+    },
+    "deploy:mainnet": {
+      "dependsOn": ["compile"],
+      "cache": false,
+      "outputs": []
+    }
+  }
+}
